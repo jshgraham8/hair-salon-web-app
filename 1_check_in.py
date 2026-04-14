@@ -1,5 +1,3 @@
-# You are given lots of starting functions so you don't need to rewrite most of
-# the logic from your previous project.
 import streamlit as st
 from datetime import datetime
 from db_setup_and_helpers import (
@@ -42,11 +40,36 @@ elif st.session_state.get('current_view') == 'select_options':
 # this one is just for fun, so here it is already written
 elif st.session_state.get('current_view') == 'getting_haircut':
     pretend_to_get_a_haircut()
-    st.session_state['current_view'] = 'check_out'
+    st.session_state["current_view"] = "check_out"
     st.rerun()
 
-# ==============
-# CHECK OUT VIEW
-# ==============
-elif st.session_state.get('current_view') == 'check_out':
-    pass # replace with check out view logic
+elif st.session_state.get("current_view") == "check_out":
+    customer_obj = st.session_state.get("customer_obj")
+
+    st.markdown(f"## Thank you for choosing Incredible Cuts, {customer_obj.c_first_name}")
+
+    with st.form("checkout_form"):
+        satisfied_choice = st.selectbox(
+            "Were you satisfied with your haircut?",
+            ["Yes", "No"]
+        )
+        submitted = st.form_submit_button("Finish")
+
+    if submitted:
+        satisfaction = True if satisfied_choice == "Yes" else False
+
+        Appointment.create(
+            a_haircut_type=st.session_state.get("chosen_hairstyle"),
+            a_date_time=datetime.today(),
+            a_payment=hairstyles_dict.get(st.session_state.get("chosen_hairstyle")),
+            a_satisfied=satisfaction,
+            c_id=customer_obj.c_id,
+            s_id=st.session_state["chosen_stylist"].s_id
+        )
+
+        for key in ["customer_obj", "customer_phone_number", "chosen_stylist", "chosen_hairstyle"]:
+            if key in st.session_state:
+                del st.session_state[key]
+
+        st.session_state["current_view"] = "enter_phone_number"
+        st.rerun()

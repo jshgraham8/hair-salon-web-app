@@ -5,7 +5,7 @@ import time
 import pandas as pd
 
 # If you can't get supabase to work, switch this to False to just use SQLite
-USE_SUPABASE = True
+USE_SUPABASE = False
 
 if USE_SUPABASE:
     db = PostgresqlDatabase(
